@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caça aos Erros de Pontuação - Páginas 4, 5 e 6</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #fff7d6, #ffffff);
+      color: #111;
+      min-height: 100vh;
+      padding: 24px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 4vw, 52px);
+      color: #052d49;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: clamp(16px, 2vw, 24px);
+      font-weight: 700;
+      color: #9b1f0c;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin: 22px auto 26px;
+    }
+
+    .page-btn {
+      border: none;
+      cursor: pointer;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-size: 20px;
+      font-weight: 900;
+      background: #052d49;
+      color: white;
+      box-shadow: 0 6px 0 rgba(0,0,0,0.18);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .page-btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .page-btn.active {
+      background: #ffc400;
+      color: #111;
+    }
+
+    .instruction {
+      max-width: 1100px;
+      margin: 0 auto 18px;
+      padding: 14px 20px;
+      border-radius: 18px;
+      background: #ffffff;
+      border: 3px dashed #052d49;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .page-title {
+      text-align: center;
+      font-size: 34px;
+      color: #052d49;
+      margin: 10px 0 20px;
+      text-transform: uppercase;
+    }
+
+    .cards-grid {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 24px;
+    }
+
+    .card {
+      min-height: 310px;
+      background: #fff;
+      border: 18px solid #ffc400;
+      border-radius: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 30px 18px 24px;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.10);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 24px rgba(0,0,0,0.16);
+    }
+
+    .card.teal { border-color: #00475a; }
+    .card.red { border-color: #a62a0f; }
+    .card.yellow { border-color: #ffc400; }
+
+    .sentence {
+      font-size: clamp(20px, 2vw, 27px);
+      line-height: 1.35;
+      font-weight: 500;
+      margin-top: 18px;
+    }
+
+    .prompt {
+      font-size: clamp(20px, 2vw, 27px);
+      line-height: 1.05;
+      font-weight: 900;
+      margin-top: 22px;
+    }
+
+    .hidden-error {
+      display: none;
+    }
+
+    .card.fullscreen {
+      position: fixed;
+      inset: 8px;
+      z-index: 1000;
+      min-height: auto;
+      border-width: 24px;
+      border-radius: 42px;
+      padding: 26px;
+      justify-content: space-evenly;
+      background: #fffef9;
+      box-shadow: 0 0 0 9999px rgba(0,0,0,0.68), 0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    .card.fullscreen .sentence {
+      font-size: clamp(52px, 7vw, 92px);
+      max-width: 1500px;
+      margin: 0 auto 10px;
+      font-weight: 900;
+      line-height: 1.05;
+      text-align: center;
+    }
+
+    .card.fullscreen .prompt {
+      display: none;
+    }
+
+    .card.fullscreen .hidden-error {
+      display: block;
+      width: min(96%, 1650px);
+      margin-top: 8px;
+      padding: 34px 40px;
+      border-radius: 28px;
+      background: #fff3c4;
+      border: 5px solid #052d49;
+      font-size: clamp(34px, 3.6vw, 62px);
+      line-height: 1.18;
+      text-align: left;
+      font-weight: 700;
+    }
+
+    .label {
+      font-weight: 900;
+      color: #b30000;
+      text-transform: uppercase;
+    }
+
+    .correct {
+      margin-top: 22px;
+      color: #056b19;
+      font-weight: 900;
+      font-size: 1.08em;
+      line-height: 1.18;
+    }
+
+    .close-hint {
+      display: none;
+      position: absolute;
+      top: 18px;
+      right: 22px;
+      background: #052d49;
+      color: white;
+      padding: 12px 22px;
+      border-radius: 999px;
+      font-size: 24px;
+      font-weight: 900;
+    }
+
+    .card.fullscreen .close-hint {
+      display: block;
+    }
+
+    @media (max-width: 1000px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 14px;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .card.fullscreen {
+        inset: 10px;
+        padding: 26px 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Caça aos Erros de Pontuação</h1>
+    <div class="subtitle">Correção interativa — páginas 4, 5 e 6</div>
+  </header>
+
+  <div class="controls">
+    <button class="page-btn active" onclick="showPage(4)">Página 4</button>
+    <button class="page-btn" onclick="showPage(5)">Página 5</button>
+    <button class="page-btn" onclick="showPage(6)">Página 6</button>
+  </div>
+
+  
+
+  <h2 class="page-title" id="pageTitle">Página 4</h2>
+  <main class="cards-grid" id="cardsGrid"></main>
+
+  <script>
+    const pages = {
+      4: [
+        {
+          color: 'yellow',
+          sentence: 'No inverno as folhas das arvóres cairam todas',
+          error: 'Falta ponto final no fim da frase. Também há erros de ortografia.',
+          correct: 'No inverno, as folhas das árvores caíram todas.'
+        },
+        {
+          color: 'teal',
+          sentence: 'Carla comprou um sanduichi e um suco de laranja',
+          error: 'Falta ponto final no fim da frase. Também há erro de ortografia em “sanduichi”.',
+          correct: 'Carla comprou um sanduíche e um suco de laranja.'
+        },
+        {
+          color: 'red',
+          sentence: 'O menino estava com pressa e esqueceu o calsado em casa',
+          error: 'Falta ponto final no fim da frase. Também há erro de ortografia em “calsado”.',
+          correct: 'O menino estava com pressa e esqueceu o calçado em casa.'
+        },
+        {
+          color: 'yellow',
+          sentence: 'Mariana pintou o paredi do quarto de azul claro.',
+          error: 'A pontuação final está correta. O principal erro é ortográfico: “paredi”.',
+          correct: 'Mariana pintou a parede do quarto de azul claro.'
+        },
+        {
+          color: 'teal',
+          sentence: 'A menina assobiava uma canssão enquanto caminhava.',
+          error: 'A pontuação final está correta. O principal erro é ortográfico: “canssão”.',
+          correct: 'A menina assobiava uma canção enquanto caminhava.'
+        },
+        {
+          color: 'red',
+          sentence: 'Ontem a gente se divertiu na piscina do condomíneo',
+          error: 'Falta ponto final no fim da frase. Também há erro de ortografia em “condomíneo”.',
+          correct: 'Ontem, a gente se divertiu na piscina do condomínio.'
+        },
+        {
+          color: 'yellow',
+          sentence: 'O menino pego a bola e chutou forte contra a parede',
+          error: 'Falta ponto final no fim da frase. Também há erro verbal em “pego”.',
+          correct: 'O menino pegou a bola e chutou forte contra a parede.'
+        },
+        {
+          color: 'teal',
+          sentence: 'A menina estava com frio e vestiu o casaco errado das colega',
+          error: 'Falta ponto final no fim da frase. Também há erro de concordância em “das colega”.',
+          correct: 'A menina estava com frio e vestiu o casaco errado da colega.'
+        }
+      ],
+      5: [
+        {
+          color: 'yellow',
+          sentence: 'Ontem nós fomos ao cine e assistimos um filme muito engraçado',
+          error: 'Falta ponto final no fim da frase. Também há erro em “cine”.',
+          correct: 'Ontem, nós fomos ao cinema e assistimos a um filme muito engraçado.'
+        },
+        {
+          color: 'teal',
+          sentence: 'O pai de Lucas esqueceu a chave dento do carro e não conseguiu abrir a porta.',
+          error: 'A pontuação final está correta. O principal erro é ortográfico: “dento”.',
+          correct: 'O pai de Lucas esqueceu a chave dentro do carro e não conseguiu abrir a porta.'
+        },
+        {
+          color: 'red',
+          sentence: 'A professora escreveu: a palavra errada no quadro e os alunos perceberão',
+          error: 'Uso inadequado dos dois-pontos e falta ponto final. Também há erro verbal em “perceberão”.',
+          correct: 'A professora escreveu a palavra errada no quadro, e os alunos perceberam.'
+        },
+        {
+          color: 'yellow',
+          sentence: 'Maria comprou uma boneca nova más ja quebrou o braço dela.',
+          error: 'Falta vírgula antes da ideia de oposição. Também há erros em “más” e “ja”.',
+          correct: 'Maria comprou uma boneca nova, mas já quebrou o braço dela.'
+        },
+        {
+          color: 'teal',
+          sentence: 'O cachorro estava molhado porque choveu muito na rua ontem a noite.',
+          error: 'Falta acento em “à noite”. A pontuação final está correta.',
+          correct: 'O cachorro estava molhado porque choveu muito na rua ontem à noite.'
+        },
+        {
+          color: 'red',
+          sentence: 'O menino derramou suco na mestra e não limpou!',
+          error: 'O ponto de exclamação não é necessário, pois a frase é declarativa. Também há erro em “mestra”.',
+          correct: 'O menino derramou suco na mesa e não limpou.'
+        },
+        {
+          color: 'yellow',
+          sentence: 'Ontem viajei pra praya com minha familia foi muito bom',
+          error: 'Falta ponto para separar duas ideias. Também há erros em “praya” e “familia”.',
+          correct: 'Ontem, viajei para a praia com minha família. Foi muito bom.'
+        },
+        {
+          color: 'teal',
+          sentence: 'O aluno não entendia a lissão de matemática, e ficou triste.',
+          error: 'A vírgula antes de “e” é desnecessária nesse caso. Também há erro em “lissão”.',
+          correct: 'O aluno não entendia a lição de matemática e ficou triste.'
+        }
+      ],
+      6: [
+        {
+          color: 'yellow',
+          sentence: 'A bola caiu no telhado da vizinha, e ficou preza lá!',
+          error: 'A vírgula antes de “e” é desnecessária e o ponto de exclamação não combina com a frase declarativa. Também há erro em “preza”.',
+          correct: 'A bola caiu no telhado da vizinha e ficou presa lá.'
+        },
+        {
+          color: 'teal',
+          sentence: 'O garçom trouxe o prato errado; e o cliente fico nervozo?',
+          error: 'Pontuação inadequada: ponto e vírgula e interrogação não combinam com a frase. Também há erros em “fico” e “nervozo”.',
+          correct: 'O garçom trouxe o prato errado, e o cliente ficou nervoso.'
+        },
+        {
+          color: 'red',
+          sentence: 'Clara adora comer pastel, caldo de kana na feira!',
+          error: 'Falta organizar a enumeração com “e”; o ponto de exclamação não é necessário. Também há erro em “kana”.',
+          correct: 'Clara adora comer pastel e caldo de cana na feira.'
+        },
+        {
+          color: 'yellow',
+          sentence: 'O relógio do Pedro paro de funciona na hora do provão.',
+          error: 'A pontuação final está correta. Os principais erros são verbais: “paro” e “funciona”.',
+          correct: 'O relógio do Pedro parou de funcionar na hora do provão.'
+        },
+        {
+          color: 'teal',
+          sentence: 'A menina pintou o céu de verddi no caderno, e a professora ficou surpresa?',
+          error: 'A vírgula antes de “e” é desnecessária e a interrogação está inadequada. Também há erro em “verddi”.',
+          correct: 'A menina pintou o céu de verde no caderno, e a professora ficou surpresa.'
+        },
+        {
+          color: 'red',
+          sentence: 'O vento forte abriu a janela, e derrubou o vazinho de flôr!',
+          error: 'A vírgula antes de “e” é desnecessária e o ponto de exclamação não é necessário. Também há erros em “vazinho” e “flôr”.',
+          correct: 'O vento forte abriu a janela e derrubou o vasinho de flor.'
+        },
+        {
+          color: 'yellow',
+          sentence: 'A crianssa risco as paredes da sala com canneta vermelha, e a mãe não gostou.',
+          error: 'A vírgula antes de “e” é desnecessária. Também há erros em “crianssa”, “risco” e “canneta”.',
+          correct: 'A criança riscou as paredes da sala com caneta vermelha e a mãe não gostou.'
+        },
+        {
+          color: 'teal',
+          sentence: 'Ontem estava muiro calor, e ninguém conseguia dormi de noite!',
+          error: 'A vírgula antes de “e” é desnecessária e o ponto de exclamação não é necessário. Também há erros em “muiro” e “dormi”.',
+          correct: 'Ontem estava muito calor e ninguém conseguia dormir de noite.'
+        }
+      ]
+    };
+
+    const cardsGrid = document.getElementById('cardsGrid');
+    const pageTitle = document.getElementById('pageTitle');
+    const pageButtons = document.querySelectorAll('.page-btn');
+
+    function showPage(pageNumber) {
+      pageTitle.textContent = `Página ${pageNumber}`;
+      cardsGrid.innerHTML = '';
+
+      pageButtons.forEach(btn => btn.classList.remove('active'));
+      const selectedButton = Array.from(pageButtons).find(btn => btn.textContent.includes(pageNumber));
+      if (selectedButton) selectedButton.classList.add('active');
+
+      pages[pageNumber].forEach((item, index) => {
+        const card = document.createElement('article');
+        card.className = `card ${item.color}`;
+        card.setAttribute('tabindex', '0');
+        card.innerHTML = `
+          <div class="close-hint">Clique para fechar ✕</div>
+          <div class="sentence">${item.sentence}</div>
+          <div class="prompt">Reescreva com<br>as correções:</div>
+          <div class="hidden-error">
+            <div><span class="label">Erro:</span> ${item.error}</div>
+            <div class="correct">Correto: ${item.correct}</div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => toggleFullscreen(card));
+        card.addEventListener('keydown', event => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            toggleFullscreen(card);
+          }
+          if (event.key === 'Escape') {
+            closeAllCards();
+          }
+        });
+
+        cardsGrid.appendChild(card);
+      });
+    }
+
+    function toggleFullscreen(card) {
+      const isOpen = card.classList.contains('fullscreen');
+      closeAllCards();
+      if (!isOpen) {
+        card.classList.add('fullscreen');
+      }
+    }
+
+    function closeAllCards() {
+      document.querySelectorAll('.card.fullscreen').forEach(card => {
+        card.classList.remove('fullscreen');
+      });
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') closeAllCards();
+    });
+
+    showPage(4);
+  </script>
+</body>
+</html>
